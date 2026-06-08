@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simplify Group — Social Media Calendar 2026</title>
+<meta name="description" content="Cross-entity social media content calendar for Simplify Group." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+/* ============================================================
+   SIMPLIFY GROUP — SOCIAL MEDIA CALENDAR
+   Master shell brand: Simplify Group (Near Black + Arrow Green)
+   Each entity carries its own accent for instant recognition.
+   ============================================================ */
+:root{
+  /* Simplify Group master brand */
+  --ink:#221F20;            /* Near Black  */
+  --arrow:#2D8C4E;          /* Arrow Green */
+  --forest:#1B6B38;         /* Forest Green */
+  --leaf:#5BB574;
+  --mint:#A8DDB5;
+  --pale-mint:#DFF2E3;
+  --charcoal:#4A4547;
+  --silver:#EAEAEB;
+
+  /* Neutrals / surfaces */
+  --bg:#F6F8F6;
+  --surface:#FFFFFF;
+  --line:#E6E9E6;
+  --line-strong:#D5DAD6;
+  --muted:#6B716C;
+  --muted-2:#9AA09B;
+
+  /* Status workflow */
+  --st-planned:#94A3B8;     /* ⚪ Planned    */
+  --st-progress:#E0A100;    /* 🟡 In Progress */
+  --st-scheduled:#2563EB;   /* 🔵 Scheduled   */
+  --st-hold:#DC2626;        /* 🛑 On Hold     */
+  --st-posted:#16A34A;      /* ✅ Posted      */
+  --st-cancelled:#94A3B8;   /* ➖ Cancelled   */
+
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 1px 2px rgba(34,31,32,.05), 0 8px 24px -12px rgba(34,31,32,.18);
+  --shadow-lg:0 24px 60px -22px rgba(34,31,32,.40);
+  --font:"Hanken Grotesk", "Proxima Nova", Arial, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 420px at 88% -8%, rgba(45,140,78,.08), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.45;
+}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ---------- Layout shell ---------- */
+.app{max-width:1320px;margin:0 auto;padding:0 18px 64px}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  margin:0 -18px 0;
+  padding:14px 18px;
+  background:rgba(246,248,246,.86);
+  backdrop-filter:saturate(140%) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{
+  display:flex;align-items:center;gap:11px;
+}
+.logo .mark{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  background:var(--ink);
+  display:grid;place-items:center;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.06);
+}
+.logo .mark svg{width:20px;height:20px}
+.logo .txt{display:flex;flex-direction:column;line-height:1.05}
+.logo .txt b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.logo .txt span{font-size:11.5px;color:var(--muted);font-weight:500}
+.spacer{flex:1 1 auto}
+
+.statuschip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:var(--muted);
+  padding:6px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);
+}
+.statuschip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-2)}
+.statuschip.live .dot{background:var(--arrow);box-shadow:0 0 0 3px rgba(45,140,78,.18)}
+.statuschip.demo .dot{background:var(--st-progress);box-shadow:0 0 0 3px rgba(224,161,0,.18)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;
+  padding:8px 13px;border-radius:10px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  transition:.15s ease;
+}
+.btn:hover{border-color:var(--arrow);color:var(--forest)}
+.btn svg{width:15px;height:15px}
+.btn.ghost{border-color:transparent;background:transparent}
+
+/* ---------- Toolbar ---------- */
+.toolbar{
+  display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;
+  margin-top:18px;
+}
+.title h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}
+.title p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+
+.viewtabs{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.viewtabs button{
+  border:none;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;display:flex;align-items:center;gap:7px;
+}
+.viewtabs button svg{width:15px;height:15px}
+.viewtabs button.active{background:var(--ink);color:#fff}
+
+/* ---------- Filters ---------- */
+.filters{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  margin-top:16px;padding:13px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);
+}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.field select,.search input{
+  font-family:inherit;font-size:13px;color:var(--ink);
+  padding:8px 11px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;
+  min-width:148px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B716C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;
+}
+.field select:focus,.search input:focus{outline:none;border-color:var(--arrow);box-shadow:0 0 0 3px rgba(45,140,78,.14)}
+.search{flex:1 1 200px;min-width:180px}
+.search label{visibility:hidden}
+.search .wrap{position:relative}
+.search input{width:100%;background-image:none;padding-left:34px}
+.search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted-2)}
+.field.healthcare-only{display:none}
+.field.healthcare-only.show{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(-2px)}to{opacity:1}}
+.reset{align-self:flex-end}
+
+/* ---------- KPI strip ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:16px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--arrow))}
+.kpi .n{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.kpi .l{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:6px;display:flex;align-items:center;gap:6px}
+.kpi .l .d{width:8px;height:8px;border-radius:50%;background:var(--accent,var(--arrow))}
+.kpi .sub{font-size:10.5px;color:var(--muted-2);margin-top:2px}
+
+/* ---------- Card / panel ---------- */
+.panel{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.cal-nav{display:flex;align-items:center;gap:8px}
+.cal-nav .month{font-size:18px;font-weight:800;min-width:178px;text-align:center;letter-spacing:-.01em}
+.iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line-strong);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:hover{border-color:var(--arrow);color:var(--forest)}
+.iconbtn svg{width:17px;height:17px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center}
+.legend .it{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600}
+.legend .it .s{width:11px;height:11px;border-radius:3px}
+
+.weekhead{display:grid;grid-template-columns:repeat(7,1fr);background:var(--pale-mint)}
+.weekhead div{padding:9px 10px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--forest);text-align:left}
+.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cell{
+  min-height:128px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:7px 7px 9px;position:relative;
+}
+.cell:nth-child(7n){border-right:none}
+.cell.out{background:#FBFCFB}
+.cell.today{background:linear-gradient(180deg,rgba(45,140,78,.07),transparent 60%)}
+.cell .date{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+.cell.today .date .num{background:var(--arrow);color:#fff;border-radius:7px;padding:1px 7px}
+.cell .date .num{padding:1px 5px}
+.chips{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.chip{
+  text-align:left;width:100%;border:none;border-left:3px solid var(--sc,var(--st-planned));
+  background:var(--ebg,#F1F3F1);border-radius:7px;padding:5px 7px;display:flex;gap:7px;align-items:flex-start;
+  transition:.12s ease;
+}
+.chip:hover{transform:translateX(1px);box-shadow:0 2px 8px -3px rgba(34,31,32,.25)}
+.chip .ed{width:8px;height:8px;border-radius:50%;flex:none;margin-top:4px;background:var(--ec,var(--arrow))}
+.chip .tt{font-size:11.5px;font-weight:600;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chip .pf{font-size:9.5px;color:var(--muted-2);font-weight:600;margin-top:2px;display:flex;gap:4px}
+.more{font-size:10.5px;font-weight:700;color:var(--forest);background:none;border:none;padding:3px 2px;text-align:left}
+
+/* ---------- Board (Kanban) ---------- */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(252px,1fr);gap:14px;overflow-x:auto;padding:16px}
+.col{background:#FBFCFB;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:120px}
+.col h3{margin:0;padding:12px 13px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.col h3 .s{width:10px;height:10px;border-radius:3px}
+.col h3 .cnt{margin-left:auto;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-weight:700}
+.col .body{padding:11px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:62vh}
+.bcard{background:#fff;border:1px solid var(--line);border-left:3px solid var(--sc,var(--st-planned));border-radius:11px;padding:11px;text-align:left;transition:.12s ease}
+.bcard:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.bcard .top{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);font-weight:700}
+.bcard .top .ed{width:8px;height:8px;border-radius:50%;background:var(--ec,var(--arrow))}
+.bcard .ti{font-size:13px;font-weight:600;margin-top:6px;line-height:1.3}
+.bcard .meta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.col .empty{color:var(--muted-2);font-size:12px;text-align:center;padding:18px 8px}
+
+/* ---------- List / table ---------- */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{
+  position:sticky;top:0;background:var(--surface);text-align:left;
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+  padding:12px 13px;border-bottom:1px solid var(--line-strong);white-space:nowrap;cursor:pointer;user-select:none;
+}
+thead th .ar{opacity:.4;font-size:9px;margin-left:3px}
+thead th.sorted .ar{opacity:1;color:var(--arrow)}
+tbody td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:var(--pale-mint)}
+td .ti{font-weight:600;max-width:340px}
+td .cap{font-size:11.5px;color:var(--muted-2);margin-top:2px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datebox{display:flex;flex-direction:column;line-height:1.15}
+.datebox b{font-weight:700}
+.datebox span{font-size:11px;color:var(--muted-2)}
+
+/* entity tag + pills + badges (shared) */
+.etag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.etag .ed{width:9px;height:9px;border-radius:50%;background:var(--ec,var(--arrow))}
+.sub{font-size:10.5px;color:var(--muted);font-weight:600}
+.pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1F3F1;color:var(--charcoal);white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.badge .e{font-size:11px}
+.links{display:flex;gap:6px}
+.lk{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);background:#fff}
+.lk:hover{border-color:var(--arrow);color:var(--forest)}
+.lk svg{width:14px;height:14px}
+.lk.off{opacity:.28;pointer-events:none}
+
+.empty-state{padding:64px 20px;text-align:center;color:var(--muted)}
+.empty-state svg{width:42px;height:42px;color:var(--muted-2);margin-bottom:12px}
+.empty-state b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+
+/* ---------- Modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(34,31,32,.5);backdrop-filter:blur(3px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:42px 16px;overflow:auto}
+.scrim.open{display:flex}
+.modal{background:#fff;border-radius:18px;max-width:560px;width:100%;box-shadow:var(--shadow-lg);overflow:hidden;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1}}
+.modal .mhead{padding:18px 20px;border-bottom:1px solid var(--line);position:relative}
+.modal .mhead .etag{margin-bottom:8px}
+.modal .mhead h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25;padding-right:30px}
+.modal .x{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--muted)}
+.modal .x:hover{border-color:var(--st-hold);color:var(--st-hold)}
+.modal .mbody{padding:18px 20px}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:10px 14px;font-size:13.5px}
+.kv dt{color:var(--muted);font-weight:600;font-size:12px}
+.kv dd{margin:0;font-weight:500}
+.mcaption{margin-top:16px;padding:13px 14px;background:var(--pale-mint);border-radius:11px;font-size:13px;color:var(--ink);white-space:pre-wrap}
+.mcaption .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--forest);margin-bottom:5px}
+.mlinks{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.mlink{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:9px 13px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--ink)}
+.mlink:hover{border-color:var(--arrow);color:var(--forest)}
+.mlink svg{width:15px;height:15px}
+
+/* ---------- footer ---------- */
+.foot{margin-top:26px;color:var(--muted-2);font-size:11.5px;text-align:center;line-height:1.6}
+.foot b{color:var(--muted)}
+
+.demo-banner{
+  margin-top:14px;display:flex;gap:10px;align-items:flex-start;
+  background:#FFF8E6;border:1px solid #F2DFA0;border-radius:12px;padding:11px 14px;font-size:12.5px;color:#7a5c00;
+}
+.demo-banner svg{width:17px;height:17px;flex:none;margin-top:1px}
+.demo-banner code{background:#fff;border:1px solid #EAD79A;border-radius:5px;padding:1px 5px;font-size:11.5px}
+
+@media(max-width:1000px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:680px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .cell{min-height:96px}
+  .weekhead div{font-size:9.5px;padding:7px 5px}
+  .legend{display:none}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px;background:#fff}
+  tbody td{border:none;padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brandrow">
+      <div class="logo">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5BB574" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </div>
+        <div class="txt"><b>Simplify Group</b><span>Social Media Calendar</span></div>
+      </div>
+      <div class="spacer"></div>
+      <span id="connStatus" class="statuschip demo"><span class="dot"></span><span id="connText">Demo data</span></span>
+      <span id="lastUpdated" class="statuschip"><span class="dot"></span><span>—</span></span>
+      <button class="btn" id="refreshBtn" title="Reload from source">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ TITLE + VIEW TABS ============ -->
+  <div class="toolbar">
+    <div class="title">
+      <h1>Content Calendar 2026</h1>
+      <p>One source of truth across every Simplify entity — plan, schedule, and track every post.</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="viewtabs" id="viewTabs">
+      <button data-view="calendar" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+      <button data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="18" rx="1"/><rect x="9.5" y="3" width="6" height="12" rx="1"/><rect x="16" y="3" width="5" height="16" rx="1"/></svg>Board</button>
+      <button data-view="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>List</button>
+    </div>
+  </div>
+
+  <!-- ============ FILTERS ============ -->
+  <div class="filters">
+    <div class="field">
+      <label for="fEntity">Entity</label>
+      <select id="fEntity"></select>
+    </div>
+    <div class="field healthcare-only" id="subField">
+      <label for="fSub">Platform / Product</label>
+      <select id="fSub"></select>
+    </div>
+    <div class="field">
+      <label for="fChannel">Channel</label>
+      <select id="fChannel"></select>
+    </div>
+    <div class="field">
+      <label for="fStatus">Status</label>
+      <select id="fStatus"></select>
+    </div>
+    <div class="field search">
+      <label for="fSearch">Search</label>
+      <div class="wrap">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="fSearch" type="text" placeholder="Search titles, campaigns, owners…" />
+      </div>
+    </div>
+    <div class="reset"><button class="btn ghost" id="resetBtn">Clear</button></div>
+  </div>
+
+  <!-- demo banner -->
+  <div class="demo-banner" id="demoBanner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <div>You're viewing <b>built-in demo data</b>. To go live, open <code>index.html</code> and paste your Google Sheet ID into <code>CONFIG.SHEET_ID</code> (setup steps are in the README).</div>
+  </div>
+
+  <!-- ============ KPIs ============ -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- ============ VIEWS ============ -->
+  <section class="panel" id="calendarPanel">
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button class="iconbtn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="month" id="monthLabel">June 2026</div>
+        <button class="iconbtn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="btn ghost" id="todayBtn" style="margin-left:4px">Today</button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="weekhead"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+    <div class="grid" id="calGrid"></div>
+  </section>
+
+  <section class="panel" id="boardPanel" style="display:none">
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="panel" id="listPanel" style="display:none">
+    <div class="tablewrap">
+      <table id="table">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">
+    <b>Simplify Group™</b> — Building the Future of Intelligent Enterprise Solutions.<br>
+    Live data flows from a connected spreadsheet. Edits there appear here on the next refresh.
+  </p>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mhead">
+      <div class="etag" id="mEntity"></div>
+      <h2 id="mTitle"></h2>
+      <button class="x" id="modalClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG — the only block you normally edit.
+   ----------------------------------------------------------------------
+   1. Build your calendar in Google Sheets using the provided template.
+   2. Share it: "Anyone with the link" -> Viewer.
+   3. Copy the long ID from the URL:
+      https://docs.google.com/spreadsheets/d/<<<THIS_IS_THE_ID>>>/edit
+   4. Paste it below and set the tab name. Done — the dashboard goes live.
+   ====================================================================== */
+const CONFIG = {
+  SHEET_ID:   "1duwKRTFEuiRC7caMgmLPvIFziYJRmEE7bNAi1_f_GXE",  // connected — live Google Sheet
+  SHEET_TAB:  "Calendar",    // the tab/worksheet name that holds the rows
+  AUTO_REFRESH_MIN: 10,      // auto-reload interval in minutes (0 = off)
+  START_MONTH: "2026-06",    // calendar opens on this month (YYYY-MM)
+
+  /* --- Alternative source (n8n / static JSON) ---
+     Leave SHEET_ID blank and set JSON_URL to a raw JSON array your
+     n8n workflow commits to the repo, e.g. "./data.json".            */
+  JSON_URL: ""
+};
+
+/* ======================================================================
+   ENTITY MODEL — add/remove an entity in one line.
+   `sub` is the dropdown that appears for that entity (Healthcare only,
+   by default). Colours are the entity accent shown on chips & badges.
+   NOTE: Connect & Docs colours are sensible PLACEHOLDERS — swap them
+   for the official values in the 2026 Simplify Family Brand Guidelines.
+   ====================================================================== */
+const ENTITIES = [
+  { key:"Simplify Healthcare", color:"#105299", textOn:"#fff",
+    sub:[ "Benefits1™","Provider1™","Claims1™","Xperience1™","Insights1™","Context1™","Foundry1™" ] },
+  { key:"Simplify Alpha",      color:"#00A577", textOn:"#fff", sub:[] },
+  { key:"Simplify Ventures",   color:"#D6B73E", textOn:"#221F20", sub:[] },
+  { key:"Simplify Connect",    color:"#4F46E5", textOn:"#fff", sub:[] },   // placeholder colour
+  { key:"SimplifyDocs™",       color:"#0D9488", textOn:"#fff", sub:[] }    // placeholder colour
+  // ,{ key:"Simplify Group", color:"#2D8C4E", textOn:"#fff", sub:[] }     // <- uncomment to add
+];
+
+/* Status workflow — order controls the Board columns + the legend. */
+const STATUSES = [
+  { key:"Planned",     emoji:"⚪", color:"var(--st-planned)",   bg:"#F1F3F1", text:"#475569" },
+  { key:"In Progress", emoji:"🟡", color:"var(--st-progress)",  bg:"#FFF7E0", text:"#8a6d00" },
+  { key:"Scheduled",   emoji:"🔵", color:"var(--st-scheduled)", bg:"#E8F0FE", text:"#1e40af" },
+  { key:"On Hold",     emoji:"🛑", color:"var(--st-hold)",      bg:"#FDECEC", text:"#b91c1c" },
+  { key:"Posted",      emoji:"✅", color:"var(--st-posted)",    bg:"#E7F6EC", text:"#15803d" },
+  { key:"Cancelled",   emoji:"➖", color:"var(--st-cancelled)", bg:"#F1F3F1", text:"#64748b" }
+];
+
+const CHANNELS = ["LinkedIn","X","Instagram","YouTube","Glassdoor","AmbitionBox"];
+
+/* ====================== alias / normalisation maps ===================== */
+const STATUS_ALIASES = {
+  "planned":"Planned","idea":"Planned","backlog":"Planned","to do":"Planned","todo":"Planned","":"Planned",
+  "in progress":"In Progress","in-progress":"In Progress","wip":"In Progress","draft":"In Progress","design":"In Progress","copy":"In Progress",
+  "scheduled":"Scheduled","queued":"Scheduled","ready":"Scheduled",
+  "on hold":"On Hold","onhold":"On Hold","hold":"On Hold","blocked":"On Hold","paused":"On Hold","🛑":"On Hold",
+  "posted":"Posted","done":"Posted","live":"Posted","published":"Posted","complete":"Posted","completed":"Posted","✅":"Posted",
+  "cancelled":"Cancelled","canceled":"Cancelled","dropped":"Cancelled","killed":"Cancelled","na":"Cancelled","n/a":"Cancelled","➖":"Cancelled"
+};
+const SUB_ALIASES = {
+  "b1":"Benefits1™","benefits1":"Benefits1™","benefits1.medicare":"Benefits1™",
+  "c1":"Claims1™","claims1":"Claims1™",
+  "p1":"Provider1™","provider1":"Provider1™",
+  "x1":"Xperience1™","xperience1":"Xperience1™","experience1":"Xperience1™",
+  "i1":"Insights1™","insights1":"Insights1™",
+  "cx1":"Context1™","context1":"Context1™",
+  "f1":"Foundry1™","foundry1":"Foundry1™","foundary1":"Foundry1™",
+  "sdocs":"SimplifyDocs™","simplifydocs":"SimplifyDocs™","docs":"SimplifyDocs™"
+};
+const CHAN_ALIASES = {
+  "li":"LinkedIn","linkedin":"LinkedIn","ln":"LinkedIn",
+  "x":"X","twitter":"X","tw":"X",
+  "ig":"Instagram","insta":"Instagram","instagram":"Instagram",
+  "yt":"YouTube","youtube":"YouTube",
+  "gd":"Glassdoor","glassdoor":"Glassdoor",
+  "ab":"AmbitionBox","ambitionbox":"AmbitionBox"
+};
+const ENTITY_ALIASES = {
+  "shc":"Simplify Healthcare","simplify healthcare":"Simplify Healthcare","healthcare":"Simplify Healthcare","sh":"Simplify Healthcare",
+  "alpha":"Simplify Alpha","simplify alpha":"Simplify Alpha","sa":"Simplify Alpha","saf":"Simplify Alpha",
+  "ventures":"Simplify Ventures","simplify ventures":"Simplify Ventures","sv":"Simplify Ventures",
+  "connect":"Simplify Connect","simplify connect":"Simplify Connect","sc":"Simplify Connect",
+  "docs":"SimplifyDocs™","simplifydocs":"SimplifyDocs™","sdocs":"SimplifyDocs™",
+  "group":"Simplify Group","simplify group":"Simplify Group","sg":"Simplify Group"
+};
+
+/* ===================== channel icons (SVG paths) ====================== */
+const CHAN_ICON = {
+  "LinkedIn":'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.34 18.34V9.99H5.67v8.35h2.67zM7 8.79a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1zM18.34 18.34v-4.57c0-2.45-1.31-3.59-3.05-3.59-1.41 0-2.04.78-2.39 1.32v-1.13h-2.66c.04.75 0 8.35 0 8.35h2.66v-4.66c0-.24.02-.48.09-.65.19-.48.63-.97 1.36-.97.96 0 1.35.73 1.35 1.81v4.47h2.69z"/></svg>',
+  "X":'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.5 8.6L23 22h-6.9l-5.4-7-6.2 7H1.4l8-9.2L1 2h7.1l4.9 6.4L18.9 2zm-2.4 18h1.9L7.6 4H5.6l10.9 16z"/></svg>',
+  "Instagram":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>',
+  "YouTube":'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.4-.4-5a2.6 2.6 0 0 0-1.8-1.8C19 4.8 12 4.8 12 4.8s-7 0-8.8.4A2.6 2.6 0 0 0 1.4 7C1 8.6 1 12 1 12s0 3.4.4 5a2.6 2.6 0 0 0 1.8 1.8c1.8.4 8.8.4 8.8.4s7 0 8.8-.4A2.6 2.6 0 0 0 22.6 17c.4-1.6.4-5 .4-5zM9.8 15.3V8.7l5.7 3.3-5.7 3.3z"/></svg>',
+  "Glassdoor":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v13h13"/><path d="M20 17V4H7"/></svg>',
+  "AmbitionBox":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>'
+};
+const linkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+
+/* ===================== built-in demo data ============================ */
+/* Realistic shape only — replace by connecting your sheet. */
+const SAMPLE_DATA = [
+  {date:"2026-06-02",entity:"Simplify Healthcare",sub:"Benefits1™",title:"Benefits1.Medicare — 8th consecutive year powering 30%+ of CMS PBP submissions",format:"Announcement",channels:"LinkedIn, X",status:"Posted",owner:"Shamit",campaign:"Benefits1.Medicare PR",li:"https://www.linkedin.com/company/simplify-healthcare/",x:"https://x.com/SimplifyHC",ig:"",yt:"",caption:"Eight cycles. One connected operating system for the Medicare Advantage lifecycle.",notes:"Wire via BusinessWire, full UTM tagging."},
+  {date:"2026-06-04",entity:"Simplify Healthcare",sub:"Benefits1™",title:"Premium AHIP pre-event webinar",format:"Webinar promo",channels:"LinkedIn",status:"Posted",owner:"Shamit",campaign:"AHIP 2026",li:"https://www.linkedin.com/company/simplify-healthcare/",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-06-09",entity:"Simplify Healthcare",sub:"",title:"AHIP 2026 — Day 1, Booth #1715 (The Wynn, Las Vegas)",format:"Event / carousel",channels:"LinkedIn, X, Instagram",status:"Scheduled",owner:"Shamit",campaign:"AHIP 2026",li:"",x:"",ig:"",yt:"",caption:"Visit us at Booth #1715. Two Presentation Theater sessions.",notes:"Coordinate with ERC portal."},
+  {date:"2026-06-10",entity:"Simplify Healthcare",sub:"Claims1™",title:"AHIP 2026 — Presentation Theater session recap",format:"Event recap",channels:"LinkedIn, X",status:"Scheduled",owner:"Shamit",campaign:"AHIP 2026",li:"",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-06-11",entity:"Simplify Alpha",sub:"",title:"Alpha × ServiceNow fireside — EP-2 snippet + quote card",format:"Quote card",channels:"LinkedIn",status:"In Progress",owner:"Shamit",campaign:"Alpha × ServiceNow",li:"",x:"",ig:"",yt:"https://youtube.com/",caption:"Speaker names verified: Charmi, Riyan.",notes:"SRT subtitle QC done."},
+  {date:"2026-06-12",entity:"Simplify Ventures",sub:"",title:"Capital. Infrastructure. Growth. — thesis teaser",format:"Single image",channels:"LinkedIn",status:"Planned",owner:"—",campaign:"Ventures brand",li:"",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-06-16",entity:"Simplify Connect",sub:"",title:"The Connected Payer Universe — hype post #3",format:"Carousel",channels:"LinkedIn, Instagram, X",status:"Planned",owner:"Niteesh",campaign:"Connect 2026 — Phase 1",li:"",x:"",ig:"",yt:"",caption:"",notes:"Per Connect Truth v2 master plan."},
+  {date:"2026-06-18",entity:"SimplifyDocs™",sub:"",title:"Smarter QA for healthcare payers — blog amplification",format:"Blog link",channels:"LinkedIn",status:"On Hold",owner:"—",campaign:"Always-on content",li:"",x:"",ig:"",yt:"",caption:"",notes:"Awaiting design refresh."},
+  {date:"2026-06-19",entity:"Simplify Healthcare",sub:"Xperience1™",title:"Xperience1 — benefit inquiry call-time reduction story",format:"Single image",channels:"LinkedIn",status:"Planned",owner:"—",campaign:"Product proof points",li:"",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-06-23",entity:"Simplify Healthcare",sub:"Provider1™",title:"Provider Data Domino Effect — infographic relaunch",format:"Infographic",channels:"LinkedIn, X",status:"Planned",owner:"Shamit",campaign:"Provider1",li:"",x:"",ig:"",yt:"",caption:"",notes:"Landing-page SEO fixed."},
+  {date:"2026-06-25",entity:"Simplify Connect",sub:"",title:"Sponsor spotlight teaser — hype post #4",format:"Single image",channels:"LinkedIn",status:"Planned",owner:"Niteesh",campaign:"Connect 2026 — Phase 1",li:"",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-06-30",entity:"Simplify Alpha",sub:"",title:"Appeals & grievances — 35% faster processing (ServiceNow layer)",format:"Single image",channels:"LinkedIn, X",status:"Planned",owner:"—",campaign:"Alpha × ServiceNow",li:"",x:"",ig:"",yt:"",caption:"",notes:""},
+  {date:"2026-07-07",entity:"Simplify Healthcare",sub:"Foundry1™",title:"Foundry1 — agentic automation explainer",format:"Carousel",channels:"LinkedIn",status:"Planned",owner:"—",campaign:"Foundation platforms",li:"",x:"",ig:"",yt:"",caption:"",notes:""}
+];
+
+/* ====================================================================== */
+/*  APP                                                                   */
+/* ====================================================================== */
+const ENT_BY_KEY = Object.fromEntries(ENTITIES.map(e=>[e.key,e]));
+const STAT_BY_KEY = Object.fromEntries(STATUSES.map(s=>[s.key,s]));
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+let RAW = [];                     // normalised records
+let viewMonth = monthFromStr(CONFIG.START_MONTH);   // {y,m}
+let activeView = "calendar";
+let sortKey = "date", sortDir = 1;
+const expanded = new Set();       // calendar day cells showing all chips
+
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n;};
+const esc = s => (s==null?"":String(s)).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+/* ---------- date helpers ---------- */
+function monthFromStr(s){const [y,m]=String(s).split("-").map(Number);return {y:y||2026,m:(m||1)-1};}
+function parseDate(v){
+  if(!v) return null;
+  if(v instanceof Date && !isNaN(v)) return v;
+  let s=String(v).trim(); if(!s) return null;
+  let m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))      return new Date(+m[1],+m[2]-1,+m[3]);
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)))     return new Date(+m[3],+m[1]-1,+m[2]); // US M/D/Y
+  if((m=s.match(/^(\d{1,2})-([A-Za-z]{3,})-(\d{4})/))){ const mi=MONTHS.findIndex(x=>x.toLowerCase().startsWith(m[2].toLowerCase().slice(0,3))); if(mi>=0) return new Date(+m[3],mi,+m[1]); }
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+function ymd(d){return d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";}
+function prettyDate(d){return d?`${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}, ${d.getFullYear()}`:"—";}
+function weekday(d){return d?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]:"";}
+const today = new Date(); today.setHours(0,0,0,0);
+
+/* ---------- normalise one row from any header style ---------- */
+function pick(o, names){ for(const n of names){ for(const k in o){ if(k.trim().toLowerCase()===n){ const v=o[k]; if(v!=null && String(v).trim()!=="") return String(v).trim(); } } } return ""; }
+function normEntity(v){ const k=v.trim().toLowerCase(); return ENTITY_ALIASES[k] || v.trim(); }
+function normSub(v){ const k=v.trim().toLowerCase().replace(/[™®\s]/g,""); return SUB_ALIASES[k] || (v.trim()||""); }
+function normStatus(v){ const k=v.trim().toLowerCase(); return STATUS_ALIASES[k] || (STAT_BY_KEY[v.trim()]?v.trim():"Planned"); }
+function normChannels(v){
+  if(!v) return [];
+  return v.split(/[,+/|]/).map(t=>t.trim()).filter(Boolean)
+    .map(t=>{const k=t.toLowerCase().replace(/[^a-z]/g,"");return CHAN_ALIASES[k]||t;})
+    .filter((x,i,a)=>a.indexOf(x)===i);
+}
+function normalize(rows){
+  return rows.map(r=>{
+    const d = parseDate(pick(r,["date","go-live date","go live date","post date","publish date","scheduled date"]));
+    return {
+      date:d, dateStr:ymd(d),
+      entity: normEntity(pick(r,["entity","brand","company","business unit","bu"])),
+      sub:    normSub(pick(r,["sub-brand","sub brand","subbrand","product","platform","solution"])),
+      title:  pick(r,["title","social media post","post","topic","name","content"]) || "(untitled)",
+      format: pick(r,["format","type","content type","asset type"]),
+      channels: normChannels(pick(r,["channels","channel","platforms","platform(s)"])),
+      status: normStatus(pick(r,["status","stage","state"])),
+      owner:  pick(r,["owner","assignee","responsible","dri"]),
+      campaign: pick(r,["campaign","theme","initiative","event"]),
+      li: pick(r,["linkedin url","linkedin","linkedin link","li url","li"]),
+      x:  pick(r,["x url","x","x link","twitter url","twitter"]),
+      ig: pick(r,["instagram url","instagram","ig url","ig","instagram link"]),
+      yt: pick(r,["youtube url","youtube","yt url","yt","youtube link"]),
+      caption: pick(r,["caption","copy","body","description"]),
+      notes: pick(r,["notes","note","comments","remarks"])
+    };
+  }).filter(r=>r.title && (r.date || r.entity));
+}
+
+/* ====================== data loading ====================== */
+function csvUrl(){
+  if(CONFIG.SHEET_ID) return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.SHEET_TAB)}&t=${Date.now()}`;
+  return null;
+}
+function parseCSV(text){
+  if(window.Papa){ return Papa.parse(text.trim(),{header:true,skipEmptyLines:true}).data; }
+  // minimal fallback parser (quotes, commas, CRLF)
+  const rows=[]; let i=0,f="",row=[],q=false;
+  const t=text.replace(/\r\n?/g,"\n");
+  while(i<t.length){const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(f);f="";} else if(c==='\n'){row.push(f);rows.push(row);row=[];f="";} else f+=c; }
+    i++;
+  }
+  if(f.length||row.length){row.push(f);rows.push(row);}
+  const head=rows.shift()||[];
+  return rows.filter(r=>r.some(x=>x&&x.trim())).map(r=>Object.fromEntries(head.map((h,j)=>[h.trim(),r[j]??""])));
+}
+async function loadData(){
+  setConn("loading");
+  try{
+    const url = csvUrl();
+    if(url){
+      const res = await fetch(url,{cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      RAW = normalize(parseCSV(await res.text()));
+      setConn("live");
+    } else if(CONFIG.JSON_URL){
+      const res = await fetch(CONFIG.JSON_URL+(CONFIG.JSON_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      RAW = normalize(await res.json());
+      setConn("live");
+    } else {
+      RAW = normalize(SAMPLE_DATA);
+      setConn("demo");
+    }
+  }catch(err){
+    console.error("Load failed, showing demo data:",err);
+    RAW = normalize(SAMPLE_DATA);
+    setConn("error");
+  }
+  reindex();
+  buildFilterOptions();
+  render();
+}
+function reindex(){ RAW.forEach((r,i)=>r._i=i); }
+function setConn(state){
+  const chip=$("#connStatus"), txt=$("#connText"), banner=$("#demoBanner");
+  chip.className="statuschip "+(state==="live"?"live":"demo");
+  txt.textContent = {loading:"Loading…",live:"Live · connected",demo:"Demo data",error:"Source error — showing demo"}[state]||"—";
+  banner.style.display = (state==="live")?"none":"flex";
+  $("#lastUpdated").innerHTML = `<span class="dot"></span><span>Updated ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span>`;
+}
+
+/* ====================== filters ====================== */
+function buildFilterOptions(){
+  const ent=$("#fEntity");
+  ent.innerHTML = `<option value="">All entities</option>` + ENTITIES.map(e=>`<option>${esc(e.key)}</option>`).join("");
+  const st=$("#fStatus");
+  st.innerHTML = `<option value="">All statuses</option>` + STATUSES.map(s=>`<option>${s.emoji} ${esc(s.key)}</option>`).join("");
+  const ch=$("#fChannel");
+  ch.innerHTML = `<option value="">All channels</option>` + CHANNELS.map(c=>`<option>${esc(c)}</option>`).join("");
+  refreshSubOptions();
+}
+function refreshSubOptions(){
+  const e = ENT_BY_KEY[$("#fEntity").value];
+  const sub=$("#fSub"), field=$("#subField");
+  if(e && e.sub && e.sub.length){
+    field.classList.add("show");
+    sub.innerHTML = `<option value="">All ${esc(e.key.replace("Simplify ",""))} platforms</option>` + e.sub.map(s=>`<option>${esc(s)}</option>`).join("");
+  } else { field.classList.remove("show"); sub.value=""; }
+}
+function activeFilters(){
+  const stRaw=$("#fStatus").value;
+  return {
+    entity:$("#fEntity").value,
+    sub:$("#fSub").value,
+    channel:$("#fChannel").value,
+    status: stRaw ? stRaw.replace(/^[^\sA-Za-z]+\s*/,"") : "",
+    q:$("#fSearch").value.trim().toLowerCase()
+  };
+}
+function matches(r,f){
+  if(f.entity && r.entity!==f.entity) return false;
+  if(f.sub && r.sub!==f.sub) return false;
+  if(f.channel && !r.channels.includes(f.channel)) return false;
+  if(f.status && r.status!==f.status) return false;
+  if(f.q){ const hay=[r.title,r.campaign,r.owner,r.notes,r.sub,r.entity,r.format].join(" ").toLowerCase(); if(!hay.includes(f.q)) return false; }
+  return true;
+}
+function filtered(){ const f=activeFilters(); return RAW.filter(r=>matches(r,f)); }
+
+/* ====================== render dispatch ====================== */
+function render(){
+  renderKPIs();
+  renderLegend();
+  if(activeView==="calendar") renderCalendar();
+  if(activeView==="board")    renderBoard();
+  if(activeView==="list")     renderList();
+}
+
+/* ---------- KPIs ---------- */
+function renderKPIs(){
+  const data=filtered();
+  const inMonth=data.filter(r=>r.date && r.date.getFullYear()===viewMonth.y && r.date.getMonth()===viewMonth.m).length;
+  const count=k=>data.filter(r=>r.status===k).length;
+  const cards=[
+    {n:data.length,l:"Total posts",sub:`${inMonth} in ${MONTHS[viewMonth.m]}`,c:"var(--ink)",d:"var(--arrow)"},
+    {n:count("Planned")+count("In Progress"),l:"In pipeline",sub:"Planned + In Progress",c:"var(--st-progress)",d:"var(--st-progress)"},
+    {n:count("Scheduled"),l:"Scheduled",sub:"Queued to publish",c:"var(--st-scheduled)",d:"var(--st-scheduled)"},
+    {n:count("On Hold"),l:"On hold",sub:"Needs attention",c:"var(--st-hold)",d:"var(--st-hold)"},
+    {n:count("Posted"),l:"Posted",sub:"Live",c:"var(--st-posted)",d:"var(--st-posted)"},
+    {n:count("Cancelled"),l:"Cancelled",sub:"Dropped",c:"var(--muted)",d:"var(--st-cancelled)"}
+  ];
+  $("#kpis").innerHTML = cards.map(k=>`
+    <div class="kpi" style="--accent:${k.d}">
+      <div class="n" style="color:${k.c}">${k.n}</div>
+      <div class="l"><span class="d"></span>${k.l}</div>
+      <div class="sub">${k.sub}</div>
+    </div>`).join("");
+}
+function renderLegend(){
+  $("#legend").innerHTML = STATUSES.map(s=>`<span class="it"><span class="s" style="background:${s.color}"></span>${s.emoji} ${esc(s.key)}</span>`).join("");
+}
+
+/* ---------- shared bits ---------- */
+function entityTag(r){
+  const e=ENT_BY_KEY[r.entity]||{color:"var(--arrow)"};
+  return `<span class="etag" style="--ec:${e.color}"><span class="ed"></span>${esc(r.entity||"—")}${r.sub?` <span class="sub">· ${esc(r.sub)}</span>`:""}</span>`;
+}
+function statusBadge(r){
+  const s=STAT_BY_KEY[r.status]||STATUSES[0];
+  return `<span class="badge" style="background:${s.bg};color:${s.text};border-color:${s.color}33"><span class="e">${s.emoji}</span>${esc(r.status)}</span>`;
+}
+function channelLink(r,c){
+  const url={"LinkedIn":r.li,"X":r.x,"Instagram":r.ig,"YouTube":r.yt}[c]||"";
+  const ico=CHAN_ICON[c]||linkIcon;
+  return url
+    ? `<a class="lk" href="${esc(url)}" target="_blank" rel="noopener" title="${c}" onclick="event.stopPropagation()">${ico}</a>`
+    : `<span class="lk off" title="No ${c} link">${ico}</span>`;
+}
+
+/* ---------- Calendar ---------- */
+function renderCalendar(){
+  const data=filtered();
+  $("#monthLabel").textContent = `${MONTHS[viewMonth.m]} ${viewMonth.y}`;
+  const first=new Date(viewMonth.y,viewMonth.m,1);
+  const startDay=first.getDay();                       // 0=Sun
+  const daysInMonth=new Date(viewMonth.y,viewMonth.m+1,0).getDate();
+  const prevDays=new Date(viewMonth.y,viewMonth.m,0).getDate();
+
+  // bucket posts by yyyy-mm-dd
+  const byDay={};
+  data.forEach(r=>{ if(r.dateStr){ (byDay[r.dateStr]=byDay[r.dateStr]||[]).push(r); } });
+
+  const cells=[]; const totalCells=Math.ceil((startDay+daysInMonth)/7)*7;
+  for(let i=0;i<totalCells;i++){
+    const dayNum=i-startDay+1;
+    let date, out=false;
+    if(dayNum<1){ date=new Date(viewMonth.y,viewMonth.m-1,prevDays+dayNum); out=true; }
+    else if(dayNum>daysInMonth){ date=new Date(viewMonth.y,viewMonth.m+1,dayNum-daysInMonth); out=true; }
+    else date=new Date(viewMonth.y,viewMonth.m,dayNum);
+    cells.push({date,out});
+  }
+
+  $("#calGrid").innerHTML = cells.map(({date,out})=>{
+    const key=ymd(date);
+    const isToday = date.getTime()===today.getTime();
+    const posts=(byDay[key]||[]).sort((a,b)=>a.entity.localeCompare(b.entity));
+    const show = expanded.has(key) ? posts : posts.slice(0,3);
+    const chips = show.map(r=>{
+      const e=ENT_BY_KEY[r.entity]||{color:"var(--arrow)"};
+      const s=STAT_BY_KEY[r.status]||STATUSES[0];
+      const pf=r.channels.slice(0,3).map(c=>`<span>${esc(c)}</span>`).join("");
+      return `<button class="chip" data-id="${r._i}" style="--ec:${e.color};--sc:${s.color};--ebg:${s.bg}">
+        <span class="ed"></span>
+        <span><span class="tt">${esc(r.title)}</span>${pf?`<span class="pf">${pf}</span>`:""}</span>
+      </button>`;
+    }).join("");
+    const more = posts.length>3 && !expanded.has(key)
+      ? `<button class="more" data-more="${key}">+${posts.length-3} more</button>` : "";
+    return `<div class="cell ${out?"out":""} ${isToday?"today":""}">
+      <div class="date"><span class="num">${date.getDate()}</span></div>
+      <div class="chips">${chips}${more}</div>
+    </div>`;
+  }).join("");
+
+  // bind
+  $("#calGrid").querySelectorAll(".chip").forEach(b=>b.onclick=()=>openModal(+b.dataset.id));
+  $("#calGrid").querySelectorAll(".more").forEach(b=>b.onclick=()=>{expanded.add(b.dataset.more);renderCalendar();});
+}
+
+/* ---------- Board (Kanban by status) ---------- */
+function renderBoard(){
+  const data=filtered();
+  $("#board").innerHTML = STATUSES.map(s=>{
+    const items=data.filter(r=>r.status===s.key)
+      .sort((a,b)=>(a.date?.getTime()||0)-(b.date?.getTime()||0));
+    const cards=items.map(r=>{
+      const e=ENT_BY_KEY[r.entity]||{color:"var(--arrow)"};
+      return `<button class="bcard" data-id="${r._i}" style="--sc:${s.color};--ec:${e.color}">
+        <div class="top"><span class="ed"></span>${esc(r.entity||"—")} · ${prettyDate(r.date)}</div>
+        <div class="ti">${esc(r.title)}</div>
+        <div class="meta">${r.sub?`<span class="pill">${esc(r.sub)}</span>`:""}${r.channels.map(c=>`<span class="pill">${esc(c)}</span>`).join("")}</div>
+      </button>`;
+    }).join("") || `<div class="empty">Nothing here</div>`;
+    return `<div class="col">
+      <h3><span class="s" style="background:${s.color}"></span>${s.emoji} ${esc(s.key)}<span class="cnt">${items.length}</span></h3>
+      <div class="body">${cards}</div>
+    </div>`;
+  }).join("");
+  $("#board").querySelectorAll(".bcard").forEach(b=>b.onclick=()=>openModal(+b.dataset.id));
+}
+
+/* ---------- List / table ---------- */
+const COLS=[
+  {k:"date",label:"Date"},{k:"entity",label:"Entity / Product"},{k:"title",label:"Post"},
+  {k:"channels",label:"Channels"},{k:"status",label:"Status"},{k:"owner",label:"Owner"},
+  {k:"campaign",label:"Campaign"},{k:"links",label:"Links",nosort:true}
+];
+function renderList(){
+  const data=filtered().slice().sort((a,b)=>{
+    let av,bv;
+    if(sortKey==="date"){av=a.date?.getTime()||0;bv=b.date?.getTime()||0;}
+    else if(sortKey==="channels"){av=a.channels.join(",");bv=b.channels.join(",");}
+    else {av=(a[sortKey]||"").toLowerCase();bv=(b[sortKey]||"").toLowerCase();}
+    return av<bv?-sortDir:av>bv?sortDir:0;
+  });
+  $("#theadRow").innerHTML = COLS.map(c=>
+    `<th data-k="${c.k}" class="${sortKey===c.k?'sorted':''}">${c.label}${c.nosort?"":`<span class="ar">${sortKey===c.k?(sortDir>0?"▲":"▼"):"▾"}</span>`}</th>`
+  ).join("");
+  $("#theadRow").querySelectorAll("th").forEach(th=>{
+    const k=th.dataset.k; if(COLS.find(c=>c.k===k)?.nosort) return;
+    th.onclick=()=>{ if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=1;} renderList(); };
+  });
+
+  if(!data.length){
+    $("#tbody").innerHTML=`<tr><td colspan="${COLS.length}"><div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <b>No posts match these filters</b>Try clearing a filter or switching the month.</div></td></tr>`;
+    return;
+  }
+  $("#tbody").innerHTML = data.map(r=>`
+    <tr data-id="${r._i}">
+      <td><div class="datebox"><b>${prettyDate(r.date)}</b><span>${weekday(r.date)}</span></div></td>
+      <td>${entityTag(r)}${r.format?`<div class="sub" style="margin-top:4px">${esc(r.format)}</div>`:""}</td>
+      <td><div class="ti">${esc(r.title)}</div>${r.caption?`<div class="cap">${esc(r.caption)}</div>`:""}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap">${r.channels.map(c=>`<span class="pill">${esc(c)}</span>`).join("")||"—"}</div></td>
+      <td>${statusBadge(r)}</td>
+      <td>${esc(r.owner)||"—"}</td>
+      <td>${esc(r.campaign)||"—"}</td>
+      <td><div class="links">${["LinkedIn","X","Instagram","YouTube"].map(c=>channelLink(r,c)).join("")}</div></td>
+    </tr>`).join("");
+  $("#tbody").querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>openModal(+tr.dataset.id));
+}
+
+/* ---------- Modal ---------- */
+function openModal(i){
+  const r=RAW[i]; if(!r) return;
+  $("#mEntity").outerHTML = `<div class="etag" id="mEntity" style="--ec:${(ENT_BY_KEY[r.entity]||{}).color||'var(--arrow)'}"><span class="ed"></span>${esc(r.entity||"—")}${r.sub?` · ${esc(r.sub)}`:""}</div>`;
+  $("#mTitle").textContent = r.title;
+  const rows=[
+    ["Date", `${prettyDate(r.date)}${r.date?` · ${weekday(r.date)}`:""}`],
+    ["Status", statusBadge(r)],
+    ["Channels", r.channels.map(c=>`<span class="pill">${esc(c)}</span>`).join(" ")||"—"],
+    ["Format", esc(r.format)||"—"],
+    ["Campaign", esc(r.campaign)||"—"],
+    ["Owner", esc(r.owner)||"—"],
+    ["Notes", esc(r.notes)||"—"]
+  ];
+  let html=`<dl class="kv">`+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")+`</dl>`;
+  if(r.caption) html+=`<div class="mcaption"><div class="lab">Caption / Copy</div>${esc(r.caption)}</div>`;
+  const links=[["LinkedIn",r.li],["X",r.x],["Instagram",r.ig],["YouTube",r.yt]].filter(([,u])=>u);
+  if(links.length) html+=`<div class="mlinks">`+links.map(([c,u])=>`<a class="mlink" href="${esc(u)}" target="_blank" rel="noopener">${CHAN_ICON[c]||linkIcon} View on ${c}</a>`).join("")+`</div>`;
+  $("#mBody").innerHTML=html;
+  $("#scrim").classList.add("open");
+}
+function closeModal(){ $("#scrim").classList.remove("open"); }
+
+/* ====================== events ====================== */
+$("#viewTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  activeView=b.dataset.view;
+  $("#viewTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  $("#calendarPanel").style.display=activeView==="calendar"?"":"none";
+  $("#boardPanel").style.display=activeView==="board"?"":"none";
+  $("#listPanel").style.display=activeView==="list"?"":"none";
+  render();
+});
+$("#fEntity").onchange=()=>{refreshSubOptions();render();};
+["#fSub","#fChannel","#fStatus"].forEach(s=>$(s).onchange=render);
+$("#fSearch").oninput=()=>{ if(activeView!=="calendar"||true) render(); };
+$("#resetBtn").onclick=()=>{$("#fEntity").value="";refreshSubOptions();$("#fSub").value="";$("#fChannel").value="";$("#fStatus").value="";$("#fSearch").value="";render();};
+$("#prevMonth").onclick=()=>{expanded.clear();viewMonth.m--;if(viewMonth.m<0){viewMonth.m=11;viewMonth.y--;}render();};
+$("#nextMonth").onclick=()=>{expanded.clear();viewMonth.m++;if(viewMonth.m>11){viewMonth.m=0;viewMonth.y++;}render();};
+$("#todayBtn").onclick=()=>{expanded.clear();viewMonth={y:today.getFullYear(),m:today.getMonth()};render();};
+$("#refreshBtn").onclick=loadData;
+$("#modalClose").onclick=closeModal;
+$("#scrim").onclick=e=>{if(e.target===$("#scrim"))closeModal();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+/* boot */
+(async function init(){
+  await loadData();   // sets RAW, reindexes, builds filters, renders
+  if(CONFIG.AUTO_REFRESH_MIN>0) setInterval(loadData, CONFIG.AUTO_REFRESH_MIN*60000);
+})();
+</script>
+</body>
+</html>
