@@ -467,7 +467,7 @@ const STATUSES = [
   { key:"Cancelled",   emoji:"➖", color:"var(--st-cancelled)", bg:"#F1F3F1", text:"#64748b" }
 ];
 
-const CHANNELS = ["LinkedIn","X","Instagram","YouTube","Glassdoor","AmbitionBox"];
+const CHANNELS = ["LinkedIn","X","Instagram","YouTube","Internal Email","GMB","Glassdoor","BusinessWire","Medium","Spotify","Apple Podcasts","AHIP/HPA"];
 
 /* ====================== alias / normalisation maps ===================== */
 const STATUS_ALIASES = {
@@ -494,7 +494,14 @@ const CHAN_ALIASES = {
   "ig":"Instagram","insta":"Instagram","instagram":"Instagram",
   "yt":"YouTube","youtube":"YouTube",
   "gd":"Glassdoor","glassdoor":"Glassdoor",
-  "ab":"AmbitionBox","ambitionbox":"AmbitionBox"
+  "ab":"AmbitionBox","ambitionbox":"AmbitionBox",
+  "internalemail":"Internal Email","email":"Internal Email","internal":"Internal Email",
+  "gmb":"GMB","googlemybusiness":"GMB","googlebusiness":"GMB","gbp":"GMB",
+  "businesswire":"BusinessWire","bw":"BusinessWire","wire":"BusinessWire","newswire":"BusinessWire",
+  "medium":"Medium",
+  "spotify":"Spotify",
+  "applepodcasts":"Apple Podcasts","applepodcast":"Apple Podcasts","apple":"Apple Podcasts",
+  "ahip":"AHIP/HPA","hpa":"AHIP/HPA","ahiphpa":"AHIP/HPA"
 };
 const ENTITY_ALIASES = {
   "shc":"Simplify Healthcare","simplify healthcare":"Simplify Healthcare","healthcare":"Simplify Healthcare","sh":"Simplify Healthcare",
@@ -512,7 +519,14 @@ const CHAN_ICON = {
   "Instagram":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>',
   "YouTube":'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.4-.4-5a2.6 2.6 0 0 0-1.8-1.8C19 4.8 12 4.8 12 4.8s-7 0-8.8.4A2.6 2.6 0 0 0 1.4 7C1 8.6 1 12 1 12s0 3.4.4 5a2.6 2.6 0 0 0 1.8 1.8c1.8.4 8.8.4 8.8.4s7 0 8.8-.4A2.6 2.6 0 0 0 22.6 17c.4-1.6.4-5 .4-5zM9.8 15.3V8.7l5.7 3.3-5.7 3.3z"/></svg>',
   "Glassdoor":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v13h13"/><path d="M20 17V4H7"/></svg>',
-  "AmbitionBox":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>'
+  "AmbitionBox":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+  "Internal Email":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  "GMB":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.7-6-10a6 6 0 0 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+  "BusinessWire":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 13-6v14L3 13z"/><path d="M3 11v2a2 2 0 0 0 2 2h1"/><path d="M18 9a3 3 0 0 1 0 6"/></svg>',
+  "Medium":'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="12" r="4.2"/><ellipse cx="15" cy="12" rx="2" ry="4.1"/><rect x="19.4" y="8.2" width="1.3" height="7.6" rx="0.6"/></svg>',
+  "Spotify":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 9.2c4-1 7.2-.5 10 1.1"/><path d="M7.6 12.6c3-.8 5.9-.3 8.3 1"/><path d="M8.1 15.7c2.2-.6 4.4-.3 6.3.8"/></svg>',
+  "Apple Podcasts":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+  "AHIP/HPA":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg>'
 };
 const linkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
 
